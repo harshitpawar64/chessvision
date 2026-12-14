@@ -26,6 +26,10 @@ def square(
     setup_logging(verbose)
 
     classifier = PieceClassifier()
-    prediction = classifier.predict_square(image)
+    try:
+        prediction = classifier.predict_square(image)
+    except OSError as e:
+        typer.secho(f"Failed to open image: {e}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1)
 
     print(f"{prediction.name} [{prediction.confidence:.2%}]")

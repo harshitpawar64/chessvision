@@ -1,3 +1,4 @@
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -138,11 +139,36 @@ def test_board_clipboard_list(
     assert "FEN:" in result.stdout
 
 
+@pytest.mark.parametrize("clipboard", [None, []])
 def test_board_clipboard_empty(
-    runner: CliRunner, monkeypatch: pytest.MonkeyPatch
+    runner: CliRunner, monkeypatch: pytest.MonkeyPatch, clipboard: list[str] | None
 ) -> None:
-    monkeypatch.setattr("chessvision.cli.board.ImageGrab.grabclipboard", lambda: None)
+    monkeypatch.setattr(
+        "chessvision.cli.board.ImageGrab.grabclipboard", lambda: clipboard
+    )
 
     result = runner.invoke(app, ["board"])
     assert result.exit_code == 1
     assert "No image found in clipboard." in result.stderr
+
+
+def test_board_clipboard_error(
+    runner: CliRunner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        "chessvision.cli.board.ImageGrab.grabclipboard",
+        MagicMock(side_effect=NotImplementedError("Clipboard unavailable")),
+    )
+
+    result = runner.invoke(app, ["board"])
+    assert result.exit_code == 1
+    assert "Failed to read clipboard: Clipboard unavailable" in result.stderr
+
+
+def test_board_invalid_image(runner: CliRunner, tmp_path: Path) -> None:
+    bad_image = tmp_path / "bad.png"
+    bad_image.write_bytes(b"not a valid image")
+
+    result = runner.invoke(app, ["board", str(bad_image)])
+    assert result.exit_code == 1
+    assert "Failed to open image:" in result.stderr

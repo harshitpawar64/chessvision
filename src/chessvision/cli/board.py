@@ -63,11 +63,15 @@ def board(
     setup_logging(verbose)
 
     if not image:
-        grabbed = ImageGrab.grabclipboard()
+        try:
+            grabbed = ImageGrab.grabclipboard()
+        except (NotImplementedError, OSError) as e:
+            typer.secho(f"Failed to read clipboard: {e}", fg=typer.colors.RED, err=True)
+            raise typer.Exit(1)
 
         if isinstance(grabbed, Image.Image):
             img = grabbed
-        elif isinstance(grabbed, list):
+        elif isinstance(grabbed, list) and grabbed:
             img = grabbed[0]
         else:
             typer.secho("No image found in clipboard.", fg=typer.colors.RED, err=True)
@@ -76,7 +80,11 @@ def board(
         img = image
 
     detector = BoardDetector()
-    boards = detector.detect(img)
+    try:
+        boards = detector.detect(img)
+    except OSError as e:
+        typer.secho(f"Failed to open image: {e}", fg=typer.colors.RED, err=True)
+        raise typer.Exit(1)
 
     if not boards:
         typer.secho(
