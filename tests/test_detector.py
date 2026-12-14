@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from PIL import Image
 
 from chessvision.constants import BOARD_SIZE
 from chessvision.detector import BoardDetector, DetectedBoard
@@ -62,3 +63,14 @@ def test_snap_to_board_no_matches() -> None:
 
 def test_is_8x8_board_low_contrast() -> None:
     assert BoardDetector._is_8x8_board(np.full((64, 64), 128, dtype=np.uint8)) is None
+
+
+def test_dewarp_quad_45_degree() -> None:
+    rotated = Image.open("tests/assets/chessboard.png").rotate(45, expand=True)
+    arr = np.asarray(rotated)
+    h, w = arr.shape[:2]
+    quad = np.array([[w / 2, h], [w / 2, 0], [0, h / 2], [w, h / 2]], dtype=np.float32)
+
+    warped = BoardDetector._dewarp_quad(arr, quad)
+    assert warped.shape == (BOARD_SIZE, BOARD_SIZE, 3)
+    assert BoardDetector._is_8x8_board(warped) is not None

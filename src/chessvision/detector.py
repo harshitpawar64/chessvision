@@ -214,9 +214,10 @@ class BoardDetector:
 
     @staticmethod
     def _dewarp_quad(img: np.ndarray, quad_pts: np.ndarray) -> np.ndarray:
-        s = quad_pts.sum(axis=1)
-        diff = np.diff(quad_pts, axis=1)
-        src = quad_pts[[np.argmin(s), np.argmin(diff), np.argmax(s), np.argmax(diff)]]
+        center = quad_pts.mean(axis=0)
+        angles = np.arctan2(quad_pts[:, 1] - center[1], quad_pts[:, 0] - center[0])
+        ordered = quad_pts[np.argsort(angles)]
+        src = np.roll(ordered, -int(np.argmin(ordered.sum(axis=1))), axis=0)
         matrix = cv2.getPerspectiveTransform(src, _DESTINATION_BOARD_QUAD)
         return cv2.warpPerspective(
             img, matrix, (BOARD_SIZE, BOARD_SIZE), flags=cv2.INTER_CUBIC
