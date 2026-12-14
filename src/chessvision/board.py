@@ -20,23 +20,15 @@ logger = logging.getLogger(__name__)
 __all__ = ["BoardPrediction", "BoardPredictor"]
 
 _STATUS_ERROR_MESSAGES = {
-    Status.EMPTY: "Board is empty",
-    Status.NO_WHITE_KING: "Missing white king",
-    Status.NO_BLACK_KING: "Missing black king",
+    Status.EMPTY_BOARD: "Board is empty",
+    Status.MISSING_KING: "Missing king",
     Status.TOO_MANY_KINGS: "Too many kings",
-    Status.TOO_MANY_WHITE_PAWNS: "Too many white pawns",
-    Status.TOO_MANY_BLACK_PAWNS: "Too many black pawns",
     Status.PAWNS_ON_BACKRANK: "Pawns on back rank",
-    Status.TOO_MANY_WHITE_PIECES: "Too many white pieces",
-    Status.TOO_MANY_BLACK_PIECES: "Too many black pieces",
-    Status.BAD_CASTLING_RIGHTS: "Bad castling rights",
+    Status.INVALID_CASTLING_RIGHTS: "Invalid castling rights",
     Status.INVALID_EP_SQUARE: "Invalid en passant square",
     Status.OPPOSITE_CHECK: "Side not to move is in check",
-    Status.RACE_CHECK: "Race check",
-    Status.RACE_OVER: "Race over",
-    Status.RACE_MATERIAL: "Race material",
-    Status.TOO_MANY_CHECKERS: "Too many checkers",
     Status.IMPOSSIBLE_CHECK: "Impossible check",
+    Status.TOO_MUCH_MATERIAL: "Too much material",
 }
 
 

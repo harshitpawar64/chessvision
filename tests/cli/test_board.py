@@ -41,11 +41,7 @@ def test_board_illegal_warning(
         fen="8/8/8/8/8/8/8/8 w - - 0 1",
         confidence=0.5,
         is_valid=False,
-        validation_errors=[
-            "Missing white king",
-            "Missing black king",
-            "Board is empty",
-        ],
+        validation_errors=["Board is empty", "Missing king"],
     )
     monkeypatch.setattr(
         "chessvision.cli.board.BoardPredictor.predict",
@@ -54,10 +50,7 @@ def test_board_illegal_warning(
 
     result = runner.invoke(app, ["board", "tests/assets/chessboard.png"])
     assert result.exit_code == 0
-    assert (
-        "Illegal position detected: Missing white king, Missing black king, Board is empty."
-        in result.stderr
-    )
+    assert "Illegal position detected: Board is empty, Missing king." in result.stderr
 
 
 def test_board_multiple_boards_illegal(

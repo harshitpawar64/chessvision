@@ -29,11 +29,7 @@ def test_board_prediction_illegal() -> None:
         orientation=Orientation.WHITE,
     )
     assert prediction.is_valid is False
-    assert prediction.validation_errors == [
-        "Board is empty",
-        "Missing white king",
-        "Missing black king",
-    ]
+    assert prediction.validation_errors == ["Board is empty", "Missing king"]
 
 
 def test_board_prediction_invalid() -> None:
