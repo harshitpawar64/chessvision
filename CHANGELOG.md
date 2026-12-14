@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.13.2](https://github.com/harshitpawar64/chessvision/compare/v0.13.1...v0.13.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **board:** support `chess` 2.0 `Status` flags ([40a10ba](https://github.com/harshitpawar64/chessvision/commit/40a10ba5a7d88d97134fdabbee80fcf62cb1089e))
+* **cli:** handle invalid images and clipboard errors gracefully ([fbaf522](https://github.com/harshitpawar64/chessvision/commit/fbaf52206df54aa10d13ee14ae26e6d2594e5197))
+* **detector:** order quad corners by angle in `_dewarp_quad` ([0cfe6db](https://github.com/harshitpawar64/chessvision/commit/0cfe6dbd36c979a093d089ca367dcdc45beea964))
+
+
+### Documentation
+
+* **readme:** add Edge Add-ons store link ([d4b8de3](https://github.com/harshitpawar64/chessvision/commit/d4b8de3b0a26320c614b9bf0df0a5c44bfb43d75))
+* use imperative mood in CLI docstrings and fix README punctuation ([0496c67](https://github.com/harshitpawar64/chessvision/commit/0496c67c512445c87939ef969aa97fe3926efbcc))
+
 ## [0.13.1](https://github.com/harshitpawar64/chessvision/compare/v0.13.0...v0.13.1) (2026-10-21)
 
 
