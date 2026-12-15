@@ -1,10 +1,12 @@
 import random
+import shutil
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 from PIL import Image
+from transforms import generate_training_sample
 
 from chessvision.constants import PIECE_CLASSES
 
@@ -13,19 +15,23 @@ ASSETS_DIR = TRAIN_DIR / "assets"
 DATASET_DIR = TRAIN_DIR / "datasets" / "chess_pieces"
 
 
+def _open_rgba(path: Path) -> Image.Image:
+    with Image.open(path) as image:
+        return image.convert("RGBA")
+
+
 class ChessPieceDataset:
     def __init__(self, assets_dir: Path = ASSETS_DIR) -> None:
         if not assets_dir.exists():
             raise FileNotFoundError(f"Assets directory not found: {assets_dir}")
 
         self.backgrounds = [
-            Image.open(p).convert("RGBA")
-            for p in sorted(assets_dir.rglob("board_squares/*.png"))
+            _open_rgba(path) for path in sorted(assets_dir.rglob("board_squares/*.png"))
         ]
         self.pieces = {
             label: [
-                Image.open(p).convert("RGBA")
-                for p in sorted(assets_dir.rglob(f"piece_sets/*_{label}.png"))
+                _open_rgba(path)
+                for path in sorted(assets_dir.rglob(f"piece_sets/*_{label}.png"))
             ]
             for label in PIECE_CLASSES
             if label != "empty"
@@ -36,19 +42,9 @@ class ChessPieceDataset:
     ) -> int:
         rng = random.Random(seed)
 
-        if label == "empty":
-            for i in range(start_index, start_index + count):
-                bg = rng.choice(self.backgrounds)
-                bg.save(f"{class_dir}/{label}_{i:05d}.png", compress_level=1)
-        else:
-            pieces = self.pieces[label]
-            for i in range(start_index, start_index + count):
-                bg = rng.choice(self.backgrounds).copy()
-                piece = rng.choice(pieces)
-                x = (bg.width - piece.width) // 2 + rng.randint(-8, 8)
-                y = (bg.height - piece.height) // 2 + rng.randint(-8, 8)
-                bg.paste(piece, (x, y), mask=piece)
-                bg.save(f"{class_dir}/{label}_{i:05d}.png", compress_level=1)
+        for i in range(start_index, start_index + count):
+            image = generate_training_sample(label, self.backgrounds, self.pieces, rng)
+            image.save(f"{class_dir}/{label}_{i:05d}.png", compress_level=1)
 
         return count
 
@@ -61,6 +57,9 @@ class ChessPieceDataset:
         seed: int = 42,
         max_workers: int | None = None,
     ) -> Path:
+        if output_dir.exists():
+            shutil.rmtree(output_dir)
+
         splits = {"train": train_per_class, "val": val_per_class}
         chunks = []
 
