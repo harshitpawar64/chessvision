@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>chessvision</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #161512;
+        --panel: #262421;
+        --border: #363431;
+        --text: #bababa;
+        --accent: #35c555;
+        --accent-hover: #2eb04b;
+        --danger: #e5534b;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100vh;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--border);
+        flex-shrink: 0;
+      }
+
+      .primary-actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        border-radius: 6px;
+        background: var(--accent);
+        color: #0d1a10;
+        font-family: inherit;
+        font-weight: 600;
+        font-size: 12px;
+        padding: 6px 10px;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+
+      .btn:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--border);
+        color: #e5e5e5;
+        font-weight: 500;
+      }
+
+      .btn-secondary:hover {
+        background: #44423e;
+      }
+
+      .actions {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .icon-btn {
+        width: 28px;
+        height: 28px;
+        border: none;
+        border-radius: 6px;
+        background: transparent;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .icon-btn:disabled {
+        opacity: 0.35;
+        cursor: not-allowed;
+      }
+
+      .icon-btn:hover:not(:disabled) {
+        background: var(--border);
+        color: #ffffff;
+      }
+
+      #copy-btn .icon-check {
+        display: none;
+        color: var(--accent);
+      }
+
+      #copy-btn.copied .icon-copy {
+        display: none;
+      }
+
+      #copy-btn.copied .icon-check {
+        display: block;
+      }
+
+      main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      #status-text {
+        padding: 24px 20px;
+        text-align: center;
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      #status-text.error {
+        color: var(--danger);
+      }
+
+      body.has-board #status-text {
+        display: none;
+      }
+
+      #lichess-frame {
+        display: none;
+        position: absolute;
+        top: -55px;
+        left: 0;
+        width: 100%;
+        height: calc(100% + 55px);
+        border: none;
+      }
+
+      body.has-board #lichess-frame {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="primary-actions">
+        <button id="scan-btn" class="btn" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+            <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+            <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+            <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+          <span>Scan</span>
+        </button>
+
+        <button id="select-btn" class="btn btn-secondary" type="button">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+            <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+          </svg>
+          <span>Select</span>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button id="copy-btn" class="icon-btn" type="button" title="Copy FEN" aria-label="Copy FEN" disabled>
+          <svg class="icon-copy" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <svg class="icon-check" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </button>
+
+        <button id="open-btn" class="icon-btn" type="button" title="Open in Lichess" aria-label="Open in Lichess" disabled>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 3h6v6" />
+            <path d="M10 14 21 3" />
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <p id="status-text">Click Scan to detect a board automatically, or Select to drag manually.</p>
+      <iframe id="lichess-frame" title="Lichess analysis" allow="cross-origin-isolated"></iframe>
+    </main>
+
+    <script type="module" src="./src/panel.js"></script>
+  </body>
+</html>

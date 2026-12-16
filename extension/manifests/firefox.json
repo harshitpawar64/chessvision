@@ -1,0 +1,18 @@
+{
+  "sidebar_action": {
+    "default_panel": "panel.html",
+    "default_title": "chessvision",
+    "default_icon": "icon.png"
+  },
+  "background": {
+    "scripts": ["src/background.js"]
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "@chessvision.harshitpawar",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}

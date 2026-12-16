@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "chessvision",
+  "version": "0.2.0",
+  "description": "Scan & analyze chess positions from any website, document, and video.",
+  "author": "Harshit Pawar",
+  "homepage_url": "https://github.com/harshitpawar64/chessvision",
+  "icons": {
+    "128": "icon.png"
+  },
+  "permissions": ["scripting", "declarativeNetRequestWithHostAccess"],
+  "host_permissions": ["<all_urls>"],
+  "action": {
+    "default_title": "chessvision",
+    "default_icon": "icon.png"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  }
+}

@@ -1,9 +1,7 @@
 (() => {
-  const EXISTING_ID = "chessvision-snip-overlay";
-  document.getElementById(EXISTING_ID)?.remove();
+  window.__chessvisionCleanupSnip?.();
 
   const overlay = document.createElement("div");
-  overlay.id = EXISTING_ID;
   Object.assign(overlay.style, {
     position: "fixed",
     inset: "0",
@@ -35,15 +33,8 @@
   Object.assign(selectionBox.style, {
     position: "fixed",
     display: "none",
-    border: "2px solid #35c555",
-    borderRadius: "2px",
+    outline: "2px solid #35c555",
     boxShadow: "0 0 0 9999px rgba(0, 0, 0, 0.45)",
-    backgroundImage: [
-      "linear-gradient(to right, rgba(53, 197, 85, 0.45) 1px, transparent 1px)",
-      "linear-gradient(to bottom, rgba(53, 197, 85, 0.45) 1px, transparent 1px)",
-    ].join(", "),
-    backgroundSize: "12.5% 12.5%",
-    boxSizing: "border-box",
     pointerEvents: "none",
   });
 
@@ -54,16 +45,25 @@
   let startY = 0;
   let isDragging = false;
 
-  const getRect = (e) => ({
-    x: Math.min(startX, e.clientX),
-    y: Math.min(startY, e.clientY),
-    width: Math.abs(e.clientX - startX),
-    height: Math.abs(e.clientY - startY),
-  });
+  const getRect = (e) => {
+    const endX = Math.max(0, Math.min(window.innerWidth, e.clientX));
+    const endY = Math.max(0, Math.min(window.innerHeight, e.clientY));
+    return {
+      x: Math.min(startX, endX),
+      y: Math.min(startY, endY),
+      width: Math.abs(endX - startX),
+      height: Math.abs(endY - startY),
+    };
+  };
 
   const cleanup = () => {
+    isDragging = false;
     window.removeEventListener("keydown", onKeyDown, true);
+    window.removeEventListener("mousemove", onMouseMove, true);
+    window.removeEventListener("mouseup", onMouseUp, true);
+    window.removeEventListener("blur", cleanup);
     overlay.remove();
+    delete window.__chessvisionCleanupSnip;
   };
 
   const onKeyDown = (e) => {
@@ -72,6 +72,46 @@
       e.stopPropagation();
       cleanup();
     }
+  };
+
+  const onMouseMove = (e) => {
+    if (!isDragging) return;
+    const { x, y, width, height } = getRect(e);
+    Object.assign(selectionBox.style, {
+      left: `${x}px`,
+      top: `${y}px`,
+      width: `${width}px`,
+      height: `${height}px`,
+    });
+  };
+
+  const onMouseUp = (e) => {
+    if (!isDragging) return;
+
+    const { x, y, width, height } = getRect(e);
+    cleanup();
+
+    if (width < 32 || height < 32) return;
+
+    const crop = {
+      x,
+      y,
+      width,
+      height,
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+    };
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        chrome.runtime
+          .sendMessage({
+            type: "CHESSVISION_SNIP_COMPLETE",
+            crop,
+          })
+          .catch(() => {});
+      });
+    });
   };
 
   overlay.addEventListener("mousedown", (e) => {
@@ -87,43 +127,11 @@
       width: "0px",
       height: "0px",
     });
+    window.addEventListener("mousemove", onMouseMove, true);
+    window.addEventListener("mouseup", onMouseUp, true);
+    window.addEventListener("blur", cleanup);
   });
 
-  overlay.addEventListener("mousemove", (e) => {
-    if (!isDragging) return;
-    const { x, y, width, height } = getRect(e);
-    Object.assign(selectionBox.style, {
-      left: `${x}px`,
-      top: `${y}px`,
-      width: `${width}px`,
-      height: `${height}px`,
-    });
-  });
-
-  overlay.addEventListener("mouseup", (e) => {
-    if (!isDragging) return;
-    isDragging = false;
-
-    const { x, y, width, height } = getRect(e);
-    cleanup();
-
-    if (width < 32 || height < 32) return;
-
-    const dpr = window.devicePixelRatio || 1;
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        chrome.runtime.sendMessage({
-          type: "CHESSVISION_SNIP_COMPLETE",
-          crop: {
-            x: Math.max(0, Math.round(x * dpr)),
-            y: Math.max(0, Math.round(y * dpr)),
-            width: Math.round(width * dpr),
-            height: Math.round(height * dpr),
-          },
-        });
-      });
-    });
-  });
-
+  window.__chessvisionCleanupSnip = cleanup;
   window.addEventListener("keydown", onKeyDown, true);
 })();

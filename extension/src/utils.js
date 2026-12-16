@@ -46,11 +46,27 @@ export function inferTurn(pieces, orientation) {
 }
 
 const KNIGHT_MOVES = [
-  [-2, -1], [-2, 1], [-1, -2], [-1, 2],
-  [1, -2], [1, 2], [2, -1], [2, 1],
+  [-2, -1],
+  [-2, 1],
+  [-1, -2],
+  [-1, 2],
+  [1, -2],
+  [1, 2],
+  [2, -1],
+  [2, 1],
 ];
-const STRAIGHT_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const DIAG_DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+const STRAIGHT_DIRS = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+];
+const DIAG_DIRS = [
+  [1, 1],
+  [1, -1],
+  [-1, 1],
+  [-1, -1],
+];
 
 function isCheck(pieces, color) {
   const kingPiece = color === "white" ? "K" : "k";

@@ -1,8 +1,8 @@
 import { predictBoardSquares } from "./classifier.js";
-import { makeBoardFen, inferCastling, inferTurn } from "./utils.js";
+import { inferCastling, inferTurn, makeBoardFen } from "./utils.js";
 
-export async function predictBoard(dataUrl, crop) {
-  const predictions = await predictBoardSquares(dataUrl, crop);
+export async function predictBoard(bitmap, crop) {
+  const predictions = await predictBoardSquares(bitmap, crop);
   const orientation = inferOrientation(predictions);
 
   const pieces = new Array(64);
@@ -13,9 +13,10 @@ export async function predictBoard(dataUrl, crop) {
 
   const turn = inferTurn(pieces, orientation);
   const castling = inferCastling(pieces);
-  const fenSlug = `${makeBoardFen(pieces)}_${turn[0]}_${castling}_-_0_1`;
+  const fen = `${makeBoardFen(pieces)} ${turn[0]} ${castling} - 0 1`;
+  const url = `https://lichess.org/analysis/${fen.replaceAll(" ", "_")}?color=${orientation}`;
 
-  return `https://lichess.org/analysis/${fenSlug}?color=${orientation}`;
+  return { fen, url };
 }
 
 function inferOrientation(predictions) {
@@ -36,5 +37,5 @@ function inferOrientation(predictions) {
   }
 
   if (!whiteCount || !blackCount) return "white";
-  return whiteSum / whiteCount > blackSum / blackCount ? "white" : "black";
+  return whiteSum / whiteCount >= blackSum / blackCount ? "white" : "black";
 }
