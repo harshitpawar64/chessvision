@@ -71,13 +71,13 @@ pip install chessvision
 
 1. Open your browser's extensions page (ex: `chrome://extensions`).
 2. Toggle on **Developer mode** in the top-right corner.
-3. Click **Load unpacked** and select the `extension/` directory.
+3. Click **Load unpacked** and select the `dist/chrome/` directory.
 
 #### Firefox
 
 1. Open `about:debugging#/runtime/this-firefox`.
 2. Click **Load Temporary Add-on...**.
-3. Select the `dist/chessvision-firefox-v*.zip` file.
+3. Select `dist/firefox/manifest.json`.
 
 </details>
 
