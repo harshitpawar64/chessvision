@@ -251,7 +251,7 @@ function is8x8Board(gray, width, height, box) {
         rowAgree++;
       }
     }
-    if (rowAgree < 4) return null;
+    if (rowAgree < 3) return null;
     agree += rowAgree;
   }
 
@@ -266,7 +266,7 @@ function is8x8Board(gray, width, height, box) {
         colAgree++;
       }
     }
-    if (colAgree < 4) return null;
+    if (colAgree < 3) return null;
     agree += colAgree;
   }
 
@@ -375,8 +375,8 @@ function detectBoardFromGray(gray, width, height) {
       const stepX = rw / 8;
       const stepY = rh / 8;
 
-      for (let dy = -1; dy <= 1; dy++) {
-        for (let dx = -1; dx <= 1; dx++) {
+      for (let dy = -2; dy <= 2; dy++) {
+        for (let dx = -2; dx <= 2; dx++) {
           const cx = Math.round(rx.start + dx * stepX);
           const cy = Math.round(ry.start + dy * stepY);
           if (cx < 0 || cy < 0 || cx + rw > width || cy + rh > height) continue;
