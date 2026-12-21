@@ -50,9 +50,9 @@ pip install chessvision
 
 | Browser | Install from |
 |:-------:|--------------|
-| ![Firefox](https://raw.githubusercontent.com/alrra/browser-logos/refs/heads/main/src/firefox/firefox_48x48.png) | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chessvision/) |
-| ![Chrome](https://raw.githubusercontent.com/alrra/browser-logos/refs/heads/main/src/chrome/chrome_48x48.png) | [Build from source](#build-from-source) |
+| ![Chrome](https://raw.githubusercontent.com/alrra/browser-logos/refs/heads/main/src/chrome/chrome_48x48.png) | [Chrome Web Store](https://chromewebstore.google.com/detail/chessvision/ifnhghogcjigiecdopjofhloohmmfioj) |
 | ![Edge](https://raw.githubusercontent.com/alrra/browser-logos/refs/heads/main/src/edge/edge_48x48.png) | [Edge Add-ons](https://microsoftedge.microsoft.com/addons/detail/chessvision/ppkkggegonphgpmmonhhoeliokhdjbfo) |
+| ![Firefox](https://raw.githubusercontent.com/alrra/browser-logos/refs/heads/main/src/firefox/firefox_48x48.png) | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/chessvision/) |
 
 <details id="build-from-source">
 <summary><b>Build from source</b></summary>
