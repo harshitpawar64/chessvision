@@ -11,7 +11,12 @@ const openBtn = document.getElementById("open-btn");
 const statusText = document.getElementById("status-text");
 const lichessFrame = document.getElementById("lichess-frame");
 
-const currentWindowId = (await chrome.windows.getCurrent()).id;
+let currentWindowId;
+try {
+  currentWindowId = (await chrome.windows.getCurrent())?.id;
+} catch (err) {
+  console.error("Failed to get current window:", err);
+}
 let hasHostPermission = false;
 let latestRequestId = 0;
 let currentBoard = null;
@@ -19,39 +24,48 @@ let copyTimer = null;
 let activeSnipTabId = null;
 
 async function refreshHostPermission() {
-  hasHostPermission = await chrome.permissions.contains(HOST_PERMISSION);
+  try {
+    hasHostPermission = await chrome.permissions.contains(HOST_PERMISSION);
+  } catch (err) {
+    console.error("Failed to check host permission:", err);
+    hasHostPermission = false;
+  }
 }
 
 await refreshHostPermission();
 chrome.permissions.onAdded?.addListener(refreshHostPermission);
 chrome.permissions.onRemoved?.addListener(refreshHostPermission);
 
-await chrome.declarativeNetRequest.updateSessionRules({
-  removeRuleIds: [1],
-  addRules: [
-    {
-      id: 1,
-      priority: 1,
-      action: {
-        type: "modifyHeaders",
-        responseHeaders: [
-          { header: "x-frame-options", operation: "remove" },
-          { header: "content-security-policy", operation: "remove" },
-          {
-            header: "cross-origin-resource-policy",
-            operation: "set",
-            value: "cross-origin",
-          },
-        ],
+try {
+  await chrome.declarativeNetRequest.updateSessionRules({
+    removeRuleIds: [1],
+    addRules: [
+      {
+        id: 1,
+        priority: 1,
+        action: {
+          type: "modifyHeaders",
+          responseHeaders: [
+            { header: "x-frame-options", operation: "remove" },
+            { header: "content-security-policy", operation: "remove" },
+            {
+              header: "cross-origin-resource-policy",
+              operation: "set",
+              value: "cross-origin",
+            },
+          ],
+        },
+        condition: {
+          urlFilter: "||lichess.org/*",
+          tabIds: [chrome.tabs.TAB_ID_NONE],
+          resourceTypes: ["sub_frame"],
+        },
       },
-      condition: {
-        urlFilter: "||lichess.org/*",
-        tabIds: [chrome.tabs.TAB_ID_NONE],
-        resourceTypes: ["sub_frame"],
-      },
-    },
-  ],
-});
+    ],
+  });
+} catch (err) {
+  console.error("Failed to configure Lichess frame rules:", err);
+}
 
 async function ensureHostPermission() {
   if (hasHostPermission) return true;
@@ -173,10 +187,11 @@ selectBtn.addEventListener("click", async () => {
   if (!(await ensureHostPermission())) return;
 
   try {
-    const [tab] = await chrome.tabs.query({
-      active: true,
-      windowId: currentWindowId,
-    });
+    const [tab] = await chrome.tabs.query(
+      currentWindowId === undefined
+        ? { active: true, currentWindow: true }
+        : { active: true, windowId: currentWindowId },
+    );
     if (!tab?.id) {
       showStatus("No active tab found.", true);
       return;
@@ -211,13 +226,17 @@ copyBtn.addEventListener("click", async () => {
 
 openBtn.addEventListener("click", () => {
   if (!currentBoard) return;
-  chrome.tabs.create({ url: currentBoard.url, windowId: currentWindowId });
+  chrome.tabs.create(
+    currentWindowId === undefined
+      ? { url: currentBoard.url }
+      : { url: currentBoard.url, windowId: currentWindowId },
+  );
 });
 
 chrome.runtime.onMessage.addListener((message, sender) => {
   if (
     message?.type !== "CHESSVISION_SNIP_COMPLETE" ||
-    sender.tab?.windowId !== currentWindowId
+    (currentWindowId !== undefined && sender.tab?.windowId !== currentWindowId)
   ) {
     return;
   }
