@@ -2,6 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>chessvision</title>
     <style>
       :root {
@@ -101,6 +102,12 @@
         transition: background 0.15s ease, color 0.15s ease;
       }
 
+      .btn:focus-visible,
+      .icon-btn:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
       .icon-btn:disabled {
         opacity: 0.35;
         cursor: not-allowed;
@@ -138,6 +145,7 @@
         text-align: center;
         font-size: 13px;
         line-height: 1.4;
+        user-select: text;
       }
 
       #status-text.error {
@@ -208,7 +216,7 @@
     </header>
 
     <main>
-      <p id="status-text">Click Scan to detect a board automatically, or Select to drag manually.</p>
+      <p id="status-text" role="status" aria-live="polite">Click Scan to detect a board automatically, or Select to drag manually.</p>
       <iframe id="lichess-frame" title="Lichess analysis" allow="cross-origin-isolated"></iframe>
     </main>
 
