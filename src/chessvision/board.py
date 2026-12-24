@@ -183,7 +183,7 @@ class BoardPredictor:
         white_mean = fmean(white_rows)
         black_mean = fmean(black_rows)
         orientation = (
-            Orientation.WHITE if white_mean > black_mean else Orientation.BLACK
+            Orientation.WHITE if white_mean >= black_mean else Orientation.BLACK
         )
 
         logger.debug(
