@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.14.0](https://github.com/harshitpawar64/chessvision/compare/v0.13.2...v0.14.0) (2026-12-25)
+
+
+### Features
+
+* **train:** add square transforms and classifier evaluation harness ([5f40e3b](https://github.com/harshitpawar64/chessvision/commit/5f40e3bab5860117e3dc2d80fc1ec83e2a29a063))
+* **train:** apply realistic augmentations in synthetic dataset generation ([a0684e9](https://github.com/harshitpawar64/chessvision/commit/a0684e98696d090b2ae466077ae60d2e7917791f))
+
+
+### Bug Fixes
+
+* **board:** default tied orientation inference to white ([13af481](https://github.com/harshitpawar64/chessvision/commit/13af48121312ee833b65f8b7cdb59344501ed0b9))
+
+
+### Performance Improvements
+
+* **model:** retrain piece classifier on augmented dataset ([adf1bd1](https://github.com/harshitpawar64/chessvision/commit/adf1bd16cf533c9a07de3c559ea016fbbbc9828e))
+* **train:** tune piece classifier augmentations ([6566abe](https://github.com/harshitpawar64/chessvision/commit/6566abe8b3dd166fdbf8e94d4e8ce5c910176428))
+
+
+### Documentation
+
+* **readme:** add Chrome Web Store link ([e025941](https://github.com/harshitpawar64/chessvision/commit/e02594114801a248f98e6d2d0a6072b15ca97f1a))
+* **readme:** update browser extension load instructions ([d6d030b](https://github.com/harshitpawar64/chessvision/commit/d6d030bdf1ddc8d4865dfa4df021fa286d7c9f09))
+
 ## [0.13.2](https://github.com/harshitpawar64/chessvision/compare/v0.13.1...v0.13.2) (2026-12-14)
 
 
