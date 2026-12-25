@@ -1,11 +1,20 @@
 (() => {
   window.__chessvisionCleanupSnip?.();
 
-  const overlay = document.createElement("div");
-  Object.assign(overlay.style, {
+  const host = document.createElement("chessvision-snip");
+  Object.assign(host.style, {
+    all: "initial",
     position: "fixed",
     inset: "0",
     zIndex: "2147483647",
+  });
+  const shadow = host.attachShadow({ mode: "closed" });
+
+  const overlay = document.createElement("div");
+  Object.assign(overlay.style, {
+    all: "initial",
+    position: "fixed",
+    inset: "0",
     cursor: "crosshair",
     backgroundColor: "rgba(0, 0, 0, 0.45)",
     userSelect: "none",
@@ -14,6 +23,7 @@
   const hint = document.createElement("div");
   hint.textContent = "Drag to select chessboard • Esc to cancel";
   Object.assign(hint.style, {
+    all: "initial",
     position: "fixed",
     top: "16px",
     left: "50%",
@@ -25,12 +35,14 @@
     fontFamily: "system-ui, -apple-system, sans-serif",
     fontSize: "13px",
     fontWeight: "500",
+    lineHeight: "1.2",
     pointerEvents: "none",
     boxShadow: "0 4px 12px rgba(0, 0, 0, 0.35)",
   });
 
   const selectionBox = document.createElement("div");
   Object.assign(selectionBox.style, {
+    all: "initial",
     position: "fixed",
     display: "none",
     outline: "2px solid #35c555",
@@ -39,11 +51,31 @@
   });
 
   overlay.append(hint, selectionBox);
-  document.documentElement.appendChild(overlay);
+  shadow.append(overlay);
+  document.documentElement.appendChild(host);
 
   let startX = 0;
   let startY = 0;
   let isDragging = false;
+
+  const stopPropagation = (e) => e.stopPropagation();
+  const stopEvent = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+  };
+
+  for (const type of ["pointerdown", "pointermove", "pointerup"]) {
+    overlay.addEventListener(type, stopPropagation);
+  }
+  for (const type of [
+    "mousemove",
+    "mouseup",
+    "click",
+    "auxclick",
+    "contextmenu",
+  ]) {
+    overlay.addEventListener(type, stopEvent);
+  }
 
   const getRect = (e) => {
     const endX = Math.max(0, Math.min(window.innerWidth, e.clientX));
@@ -62,20 +94,20 @@
     window.removeEventListener("mousemove", onMouseMove, true);
     window.removeEventListener("mouseup", onMouseUp, true);
     window.removeEventListener("blur", cleanup);
-    overlay.remove();
+    host.remove();
     delete window.__chessvisionCleanupSnip;
   };
 
   const onKeyDown = (e) => {
     if (e.key === "Escape") {
-      e.preventDefault();
-      e.stopPropagation();
+      stopEvent(e);
       cleanup();
     }
   };
 
   const onMouseMove = (e) => {
     if (!isDragging) return;
+    stopEvent(e);
     const { x, y, width, height } = getRect(e);
     Object.assign(selectionBox.style, {
       left: `${x}px`,
@@ -87,6 +119,16 @@
 
   const onMouseUp = (e) => {
     if (!isDragging) return;
+    stopEvent(e);
+
+    const suppressClick = (clickEvent) => stopEvent(clickEvent);
+    window.addEventListener("click", suppressClick, {
+      capture: true,
+      once: true,
+    });
+    setTimeout(() => {
+      window.removeEventListener("click", suppressClick, true);
+    }, 0);
 
     const { x, y, width, height } = getRect(e);
     cleanup();
@@ -115,6 +157,7 @@
   };
 
   overlay.addEventListener("mousedown", (e) => {
+    stopEvent(e);
     if (e.button !== 0) return;
     isDragging = true;
     startX = e.clientX;
